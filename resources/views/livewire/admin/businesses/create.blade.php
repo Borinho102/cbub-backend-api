@@ -34,6 +34,18 @@
         <div class="w-full flex flex-col md:flex-row justify-between mt-6">
             <x-form-section submit="save">
                 <div class="w-full grid gap-5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
+                    @if ($errors->has('form.name') || $errors->has('form.logo') || $errors->has('form.email') || $errors->has('form.phone') || $errors->has('form.owner_email') || $errors->has('form.owner_phone'))
+                        <div class="col-span-3 rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300">
+                            <ul class="list-disc pl-4 space-y-1">
+                                @foreach (['form.name', 'form.logo', 'form.email', 'form.phone', 'form.owner_email', 'form.owner_phone', 'form.category_id', 'form.country_id'] as $errorKey)
+                                    @error($errorKey)
+                                        <li>{{ $message }}</li>
+                                    @enderror
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
                     <div>
                         <x-input.label :value="__('Name')" for="name" required/>
                         <x-input.text wire:model.blur="form.name" name="form.name" id="name" type="text"/>
@@ -92,11 +104,13 @@
                             <x-input.label :value="__('Logo')" for="logo" required="{{ !isset($this->form->business) }}"/>
                             <x:input.image initialImage="{{ $this->form->business->logo }}" name="logo_preview" id="logo_preview"/>
                             <x:input.file wire:model="form.logo" name="form.logo" id="logo"/>
+                            @error('form.logo') <x-input.error :message="$message" /> @enderror
                         </div>
                     @else
                         <div class="col-span-3">
                             <x-input.label :value="__('Logo')" for="logo" required="{{ !isset($this->form->business) }}"/>
                             <x:input.file wire:model="form.logo" name="form.logo" id="logo"/>
+                            @error('form.logo') <x-input.error :message="$message" /> @enderror
                         </div>
                     @endif
 

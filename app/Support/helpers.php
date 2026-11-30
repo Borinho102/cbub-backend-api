@@ -65,11 +65,13 @@ if (!function_exists('generateBusinessSlug')) {
     function generateBusinessSlug(string $countryCode, string $name, string $except = null): string
     {
         $slug = Str::slug($name) . '-' . Str::lower($countryCode);
-        $exists = Business::when($except, function ($q) use ($except) {
-            $q->where('slug', '!=', $except);
-        })->whereSlug($slug)->exists();
 
-        while ($exists) {
+        $exists = fn (string $candidate) => Business::withTrashed()
+            ->when($except, fn ($q) => $q->where('slug', '!=', $except))
+            ->where('slug', $candidate)
+            ->exists();
+
+        while ($exists($slug)) {
             $slug = Str::slug($name) . '-' . Str::random(4) . '-' . Str::lower($countryCode);
         }
 
@@ -87,11 +89,13 @@ if (!function_exists('generateShopSlug')) {
     function generateShopSlug(string $countryCode, string $name, string $except = null): string
     {
         $slug = Str::slug($name) . '-' . Str::lower($countryCode);
-        $exists = Shop::when($except, function ($q) use ($except) {
-            $q->where('slug', '!=', $except);
-        })->whereSlug($slug)->exists();
 
-        while ($exists) {
+        $exists = fn (string $candidate) => Shop::withTrashed()
+            ->when($except, fn ($q) => $q->where('slug', '!=', $except))
+            ->where('slug', $candidate)
+            ->exists();
+
+        while ($exists($slug)) {
             $slug = Str::slug($name) . '-' . Str::random(4) . '-' . Str::lower($countryCode);
         }
 
@@ -159,12 +163,14 @@ if (!function_exists('generateProductCategoryCode')) {
     function generateProductCategoryCode(string $name, $except = null): string
     {
         $code = Str::upper(Str::slug($name));
-        $exists = ProductCategory::when($except, function ($q) use ($except) {
-            $q->where('code', '!=', $except);
-        })->whereCode($code)->exists();
 
-        while ($exists) {
-            $code = Str::slug($name) . Str::random(4);
+        $exists = fn (string $candidate) => ProductCategory::query()
+            ->when($except, fn ($q) => $q->where('code', '!=', $except))
+            ->where('code', $candidate)
+            ->exists();
+
+        while ($exists($code)) {
+            $code = Str::upper(Str::slug($name) . Str::random(4));
         }
 
         return $code;
@@ -180,12 +186,14 @@ if (!function_exists('generateBusinessCategoryCode')) {
     function generateBusinessCategoryCode(string $name, $except = null): string
     {
         $code = Str::upper(Str::slug($name));
-        $exists = BusinessCategory::when($except, function ($q) use ($except) {
-            $q->where('code', '!=', $except);
-        })->whereCode($code)->exists();
 
-        while ($exists) {
-            $code = Str::slug($name) . Str::random(4);
+        $exists = fn (string $candidate) => BusinessCategory::query()
+            ->when($except, fn ($q) => $q->where('code', '!=', $except))
+            ->where('code', $candidate)
+            ->exists();
+
+        while ($exists($code)) {
+            $code = Str::upper(Str::slug($name) . Str::random(4));
         }
 
         return $code;
@@ -201,12 +209,14 @@ if (!function_exists('generateProductSlugEn')) {
     function generateProductSlugEn(string $name, $except = null): string
     {
         $slug = Str::lower(Str::slug($name));
-        $exists = Product::when($except, function ($q) use ($except) {
-            $q->where('slug->en', '!=', $except);
-        })->whereSlug($slug)->exists();
 
-        while ($exists) {
-            $slug = Str::slug($name) . Str::random(4);
+        $exists = fn (string $candidate) => Product::query()
+            ->when($except, fn ($q) => $q->where('slug->en', '!=', $except))
+            ->where('slug->en', $candidate)
+            ->exists();
+
+        while ($exists($slug)) {
+            $slug = Str::lower(Str::slug($name) . '-' . Str::random(4));
         }
 
         return $slug;
@@ -221,13 +231,15 @@ if (!function_exists('generateProductSlugFr')) {
      */
     function generateProductSlugFr(string $name, $except = null): string
     {
-        $slug = Str::upper(Str::slug($name));
-        $exists = Product::when($except, function ($q) use ($except) {
-            $q->where('slug->fr', '!=', $except);
-        })->whereSlug($slug)->exists();
+        $slug = Str::lower(Str::slug($name));
 
-        while ($exists) {
-            $slug = Str::slug($name) . Str::random(4);
+        $exists = fn (string $candidate) => Product::query()
+            ->when($except, fn ($q) => $q->where('slug->fr', '!=', $except))
+            ->where('slug->fr', $candidate)
+            ->exists();
+
+        while ($exists($slug)) {
+            $slug = Str::lower(Str::slug($name) . '-' . Str::random(4));
         }
 
         return $slug;
